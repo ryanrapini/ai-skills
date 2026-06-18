@@ -170,6 +170,7 @@ After the `## Agent skills` block (and below any Boost guideline content), add s
 - `## Development` — `composer dev`, `pnpm run dev`, `pnpm run build`, `pnpm run build:ssr`
 - `## Linting & Testing` — PHP (lint, lint:check, types:check, test) and JS (lint, lint:check, types:check, format)
 - `## Conventions` — pages in `resources/js/pages/`, Wayfinder actions gitignored, shadcn-vue via `npx shadcn-vue@latest add`, layouts in `resources/js/layouts/`
+- `## Commits` — the project's commit discipline (see step 10 for the exact content)
 
 ### 10. Initialize git and commit
 
@@ -178,6 +179,38 @@ git init -b main
 git add -A
 git commit -m "Initial commit: Laravel 13 + Vue + Inertia + shadcn-vue scaffold"
 ```
+
+This initial commit captures the scaffold as a clean baseline before any feature work begins.
+
+**Commit discipline going forward:** the `## Commits` section in `AGENTS.md` (added in step 9) instructs the agent on how to commit as it works. Use this content:
+
+```markdown
+## Commits
+
+Make reasonable, meaningful commits at logical endpoints of work — not after every file change, and not at the end of a long uncommitted stretch. A good commit is one that, if reverted, would remove a single coherent unit of progress.
+
+### When to commit
+
+- After completing a self-contained piece of work: a working route + page, a passing test, a configured tool, a finished UI section
+- After a logical sub-step within a larger feature when the intermediate state is itself coherent and passing
+- After resolving a bug or failing test, once the fix is verified
+
+### When NOT to commit
+
+- Mid-refactor when the code is in a broken or half-wired state
+- After only cosmetic changes that don't form a meaningful unit on their own (batch them with the next substantive change)
+- Before the work has been verified — run lint/type checks/tests relevant to the change and confirm they pass before committing
+
+### Commit messages
+
+Write commit messages in the imperative mood ("Add note editor", not "Added note editor"). Keep the subject line under 72 characters. Add a body when the why isn't obvious from the diff.
+
+### Staging
+
+Stage only the files that belong to the logical unit of work — don't `git add -A` reflexively. Inspect `git status` and `git diff` before committing to confirm what's being captured.
+```
+
+Agents working in this repo should read this section and follow it. Update it if the project adopts a different convention (e.g. conventional commits, scoped prefixes).
 
 ### 11. Done
 
