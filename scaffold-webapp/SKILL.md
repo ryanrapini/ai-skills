@@ -13,6 +13,7 @@ Scaffold a new Laravel 13 + Inertia 3 + Vue 3 + TypeScript + Tailwind 4 + shadcn
 - **Laravel Boost** (`laravel/boost` dev dep) — AI guidelines for the Laravel ecosystem, on-demand agent skills (`inertia-vue-development`, `wayfinder-development`, `tailwindcss-development`, etc.), an MCP server (app info, DB query/schema, logs, docs search), and a Laravel documentation API with semantic search
 - **shadcn-vue MCP server** — lets the AI agent browse, search, and install shadcn-vue components from registries via natural language
 - **Matt Pocock engineering skills** under `.agents/skills/` — issue tracker, triage, domain docs, TDD, diagnosis, review, etc.
+- **Frontend design skill** under `.agents/skills/frontend-design/` — guidance for distinctive, intentional visual design (palette, typography, layout, signature elements) to avoid templated-looking UI
 - **Full tooling**: Vite 8, ESLint, Prettier, PHPStan (Larastan), Pint, PHPUnit
 - **`AGENTS.md`** at the repo root — Boost's Laravel guidelines + the Matt Pocock `## Agent skills` block + stack info, dev commands, and conventions
 - **Agent config docs** under `docs/agents/` (issue tracker, triage labels, domain docs)
@@ -148,9 +149,20 @@ If the skills aren't already present under `.agents/skills/`, install them. The 
 
 For a solo local-markdown project (the default), the four triage roles are: `needs-triage`, `ready-for-agent`, `ready-for-human`, `wontfix` (drop `needs-info`).
 
-> **Merging with Boost's `AGENTS.md`:** Step 4 generated `AGENTS.md` with Boost's Laravel guidelines. The `setup-matt-pocock-skills` skill edits `AGENTS.md` too — it adds a `## Agent skills` block. **Merge, don't overwrite.** If Boost's `AGENTS.md` already exists, insert the `## Agent skills` block (issue tracker, triage labels, domain docs) at the top or in a sensible location, preserving Boost's guideline content below. Then proceed to step 8 to append the stack sections.
+> **Merging with Boost's `AGENTS.md`:** Step 4 generated `AGENTS.md` with Boost's Laravel guidelines. The `setup-matt-pocock-skills` skill edits `AGENTS.md` too — it adds a `## Agent skills` block. **Merge, don't overwrite.** If Boost's `AGENTS.md` already exists, insert the `## Agent skills` block (issue tracker, triage labels, domain docs) at the top or in a sensible location, preserving Boost's guideline content below. Then proceed to step 9 to append the stack sections.
 
-### 8. Write AGENTS.md stack sections
+### 8. Copy the frontend-design skill
+
+Copy the `frontend-design/SKILL.md` file from this ai-skills repo into the project's `.agents/skills/` directory so the agent has distinctive visual-design guidance when building UI:
+
+```bash
+mkdir -p /path/to/project/.agents/skills/frontend-design
+cp /path/to/ai-skills/frontend-design/SKILL.md /path/to/project/.agents/skills/frontend-design/SKILL.md
+```
+
+This skill (sourced from anthropics/skills) guides the agent toward intentional, non-templated visual design — palette, typography, layout, signature elements — and is invoked automatically when the agent builds or reshapes UI. It lives alongside the Matt Pocock skills under `.agents/skills/` and is discovered by opencode via its frontmatter.
+
+### 9. Write AGENTS.md stack sections
 
 After the `## Agent skills` block (and below any Boost guideline content), add sections documenting the stack, dev commands, and conventions. See the `AGENTS.md` in this repo for the exact content to copy. Key sections:
 
@@ -159,7 +171,7 @@ After the `## Agent skills` block (and below any Boost guideline content), add s
 - `## Linting & Testing` — PHP (lint, lint:check, types:check, test) and JS (lint, lint:check, types:check, format)
 - `## Conventions` — pages in `resources/js/pages/`, Wayfinder actions gitignored, shadcn-vue via `npx shadcn-vue@latest add`, layouts in `resources/js/layouts/`
 
-### 9. Initialize git and commit
+### 10. Initialize git and commit
 
 ```bash
 git init -b main
@@ -167,11 +179,12 @@ git add -A
 git commit -m "Initial commit: Laravel 13 + Vue + Inertia + shadcn-vue scaffold"
 ```
 
-### 10. Done
+### 11. Done
 
 Tell the user:
 - The scaffold is ready and verified (build, types, lint all pass)
 - Laravel Boost is installed — guidelines, skills, and MCP server are active
+- The frontend-design skill is installed — the agent will apply distinctive visual-design guidance when building UI
 - How to start dev: `composer dev`
 - Where to find pages (`resources/js/pages/`), layouts (`resources/js/layouts/`), routes (`routes/web.php`)
 - How to add shadcn-vue components: `npx shadcn-vue@latest add <component>`
