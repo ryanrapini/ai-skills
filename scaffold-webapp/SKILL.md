@@ -29,6 +29,7 @@ The host machine needs:
 - pnpm 10+ (`pnpm -v`)
 - Git
 - The Laravel installer: `composer global require laravel/installer` (ensure `~/.composer/vendor/bin` is on `$PATH`)
+- **Laravel Valet** (assumed installed): `composer global require laravel/valet && valet install`. The project is served at `http://<project-name>.test` — no `php artisan serve` needed.
 
 ## Process
 
@@ -212,13 +213,48 @@ Stage only the files that belong to the logical unit of work — don't `git add 
 
 Agents working in this repo should read this section and follow it. Update it if the project adopts a different convention (e.g. conventional commits, scoped prefixes).
 
-### 11. Done
+### 11. Park with Valet for live preview
+
+Assuming Laravel Valet is installed, park the parent directory (or link the project) so the user can preview the app live at `http://<project-name>.test`:
+
+**Option A — Park the parent directory** (recommended if the user keeps multiple projects in one folder, e.g. `~/Projects`):
+
+```bash
+cd ~/Projects
+valet park
+```
+
+Every subdirectory is now served as `<directory-name>.test`. The new project is immediately available at `http://<project-name>.test` with no per-project command.
+
+**Option B — Link the single project** (if the user prefers per-site control):
+
+```bash
+cd /path/to/project
+valet link
+```
+
+This serves the project at `http://<project-name>.test` (based on the directory name). To use a custom hostname: `valet link custom-name`.
+
+**Optional — secure with TLS:**
+
+```bash
+valet secure <project-name>
+```
+
+Serves the site over HTTPS at `https://<project-name>.test`.
+
+Verify the site loads by opening `http://<project-name>.test` in a browser — the Laravel welcome page should appear (or the Fortify login at `/login`).
+
+> **Dev workflow with Valet:** Valet serves the Laravel app via Nginx — no `php artisan serve` needed. For frontend HMR, run `pnpm run dev` in a separate terminal. For queue workers and live logs, run `php artisan queue:listen` and `php artisan pail` as needed. (`composer dev` bundles all of these including `artisan serve`, which is redundant under Valet — prefer running just `pnpm run dev` plus any queue/pail processes you need.)
+
+### 12. Done
 
 Tell the user:
 - The scaffold is ready and verified (build, types, lint all pass)
 - Laravel Boost is installed — guidelines, skills, and MCP server are active
 - The frontend-design skill is installed — the agent will apply distinctive visual-design guidance when building UI
-- How to start dev: `composer dev`
+- The site is live at `http://<project-name>.test` via Valet — open it to verify
+- Dev workflow: run `pnpm run dev` for Vite HMR (Valet serves Laravel; no `artisan serve` needed). Add `php artisan queue:listen` / `php artisan pail` if the work needs them.
 - Where to find pages (`resources/js/pages/`), layouts (`resources/js/layouts/`), routes (`routes/web.php`)
 - How to add shadcn-vue components: `npx shadcn-vue@latest add <component>`
 - How to update Boost resources after ecosystem updates: `php artisan boost:update`
