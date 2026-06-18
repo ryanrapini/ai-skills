@@ -11,6 +11,7 @@ Scaffold a new Laravel 13 + Inertia 3 + Vue 3 + TypeScript + Tailwind 4 + shadcn
 
 - **Laravel 13** (PHP 8.3+) with the official **Vue starter kit** — includes Inertia 3, Vue 3 Composition API, TypeScript, Tailwind 4, shadcn-vue (new-york style, neutral base), Laravel Fortify (auth), Wayfinder (type-safe routing)
 - **Laravel Boost** (`laravel/boost` dev dep) — AI guidelines for the Laravel ecosystem, on-demand agent skills (`inertia-vue-development`, `wayfinder-development`, `tailwindcss-development`, etc.), an MCP server (app info, DB query/schema, logs, docs search), and a Laravel documentation API with semantic search
+- **shadcn-vue MCP server** — lets the AI agent browse, search, and install shadcn-vue components from registries via natural language
 - **Matt Pocock engineering skills** under `.agents/skills/` — issue tracker, triage, domain docs, TDD, diagnosis, review, etc.
 - **Full tooling**: Vite 8, ESLint, Prettier, PHPStan (Larastan), Pint, PHPUnit
 - **`AGENTS.md`** at the repo root — Boost's Laravel guidelines + the Matt Pocock `## Agent skills` block + stack info, dev commands, and conventions
@@ -93,14 +94,39 @@ php artisan boost:install
 - **MCP** — registers the `laravel-boost` MCP server (exposes app info, DB query/schema, logs, and the Laravel docs search API)
 
 This generates:
-- `AGENTS.md` (and/or `CLAUDE.md`) — Boost's Laravel guidelines. **Keep this file** — we'll merge the Matt Pocock skills block into it in step 6.
+- `AGENTS.md` (and/or `CLAUDE.md`) — Boost's Laravel guidelines. **Keep this file** — we'll merge the Matt Pocock skills block into it in step 7.
 - `.mcp.json` — MCP server registration
 - `boost.json` — Boost configuration
 - `.ai/guidelines/` and `.ai/skills/` — published guidelines and skills
 
 > **Gitignore note:** Boost's generated files (`.mcp.json`, `boost.json`, `.ai/`) are regenerable via `boost:install` / `boost:update`. You may gitignore them. However, **keep `AGENTS.md` in git** — it's hand-merged with the Matt Pocock skills config and not purely generated.
 
-### 5. Verify the scaffold
+### 5. Configure the shadcn-vue MCP server
+
+Register the shadcn-vue MCP server so the AI agent can browse, search, and install shadcn-vue components from registries via natural language (e.g. "add a button and dialog", "build a login form using shadcn components"):
+
+```bash
+pnpm dlx shadcn-vue@latest mcp init --client opencode
+```
+
+This writes an `opencode.json` at the repo root:
+
+```json
+{
+    "$schema": "https://opencode.ai/config.json",
+    "mcp": {
+        "shadcnVue": {
+            "type": "local",
+            "enabled": true,
+            "command": ["npx", "shadcn-vue@latest", "mcp"]
+        }
+    }
+}
+```
+
+The MCP server reads registry config from `components.json` (already present from the Vue starter kit). No extra setup is needed for the default shadcn/ui registry; add custom registries to `components.json` later if needed. Docs: https://www.shadcn-vue.com/docs/mcp
+
+### 6. Verify the scaffold
 
 Run these to confirm everything is green before proceeding:
 
@@ -111,7 +137,7 @@ composer lint:check   # Pint — "passed" = pass
 php artisan route:list # Should show ~44 routes (auth, settings, dashboard)
 ```
 
-### 6. Install engineering skills (Matt Pocock)
+### 7. Install engineering skills (Matt Pocock)
 
 If the skills aren't already present under `.agents/skills/`, install them. The skills live in `skills-lock.json` and are synced via the opencode skills mechanism. Run the `setup-matt-pocock-skills` skill to configure:
 
@@ -122,9 +148,9 @@ If the skills aren't already present under `.agents/skills/`, install them. The 
 
 For a solo local-markdown project (the default), the four triage roles are: `needs-triage`, `ready-for-agent`, `ready-for-human`, `wontfix` (drop `needs-info`).
 
-> **Merging with Boost's `AGENTS.md`:** Step 4 generated `AGENTS.md` with Boost's Laravel guidelines. The `setup-matt-pocock-skills` skill edits `AGENTS.md` too — it adds a `## Agent skills` block. **Merge, don't overwrite.** If Boost's `AGENTS.md` already exists, insert the `## Agent skills` block (issue tracker, triage labels, domain docs) at the top or in a sensible location, preserving Boost's guideline content below. Then proceed to step 7 to append the stack sections.
+> **Merging with Boost's `AGENTS.md`:** Step 4 generated `AGENTS.md` with Boost's Laravel guidelines. The `setup-matt-pocock-skills` skill edits `AGENTS.md` too — it adds a `## Agent skills` block. **Merge, don't overwrite.** If Boost's `AGENTS.md` already exists, insert the `## Agent skills` block (issue tracker, triage labels, domain docs) at the top or in a sensible location, preserving Boost's guideline content below. Then proceed to step 8 to append the stack sections.
 
-### 7. Write AGENTS.md stack sections
+### 8. Write AGENTS.md stack sections
 
 After the `## Agent skills` block (and below any Boost guideline content), add sections documenting the stack, dev commands, and conventions. See the `AGENTS.md` in this repo for the exact content to copy. Key sections:
 
@@ -133,7 +159,7 @@ After the `## Agent skills` block (and below any Boost guideline content), add s
 - `## Linting & Testing` — PHP (lint, lint:check, types:check, test) and JS (lint, lint:check, types:check, format)
 - `## Conventions` — pages in `resources/js/pages/`, Wayfinder actions gitignored, shadcn-vue via `npx shadcn-vue@latest add`, layouts in `resources/js/layouts/`
 
-### 8. Initialize git and commit
+### 9. Initialize git and commit
 
 ```bash
 git init -b main
@@ -141,7 +167,7 @@ git add -A
 git commit -m "Initial commit: Laravel 13 + Vue + Inertia + shadcn-vue scaffold"
 ```
 
-### 9. Done
+### 10. Done
 
 Tell the user:
 - The scaffold is ready and verified (build, types, lint all pass)
@@ -161,3 +187,4 @@ Tell the user:
 - **Boost + Matt Pocock skills coexistence:** Boost provides Laravel-ecosystem guidelines (loaded upfront) and on-demand skills (e.g. `inertia-vue-development`). Matt Pocock's skills provide workflow/process skills (triage, TDD, diagnosis, review). They don't overlap — Boost knows Laravel; Matt Pocock's skills know how to run an engineering process. Keep both.
 - **Updating Boost:** run `php artisan boost:update` after upgrading Laravel ecosystem packages to refresh guidelines/skills. Add `"@php artisan boost:update --ansi"` to Composer's `post-update-cmd` to automate this.
 - **Boost MCP in Claude Code:** support is usually enabled automatically by `boost:install`. If not, run `claude mcp add -s local -t stdio laravel-boost php artisan boost:mcp`.
+- **Two MCP servers:** Boost (Laravel ecosystem) and shadcn-vue (component registry) are independent MCP servers — Boost's is registered in `.mcp.json`, shadcn-vue's in `opencode.json`. Both can run simultaneously.
